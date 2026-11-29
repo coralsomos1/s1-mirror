@@ -2765,7 +2765,10 @@ function renderMembers() {
   for (var id in memberMap) {
     if (memberMap.hasOwnProperty(id) && id !== myClientId) {
       var m = memberMap[id];
-      if (m.name) names.push(isSingleMode() ? m.name : (m.name + ' (' + VOICE_LABEL[m.voice] + ')'));
+            if (m.name) {
+        var vLabel = (!isSingleMode() && m.voice && VOICE_LABEL[m.voice]) ? (' (' + VOICE_LABEL[m.voice] + ')') : '';
+        names.push(m.name + vLabel);
+      }
     }
   }
   names.sort(function(a, b){ return a.localeCompare(b, 'pt-BR'); });
@@ -3075,7 +3078,7 @@ function startHeartbeat() {
   stopHeartbeat();
   var send = function() {
     if (!myChannel || role !== 'viewer') return;
-    try { myChannel.publish('heartbeat', { ts: Date.now(), name: myName }); } catch(e) {}
+        try { myChannel.publish('heartbeat', { ts: Date.now(), name: myName, voice: myVoice }); } catch(e) {}
   };
   send();
   heartbeatTimer = setInterval(send, HEARTBEAT_INTERVAL);
