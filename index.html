@@ -644,11 +644,11 @@
  <div id="voiceOverlay" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(6,6,10,.96);align-items:center;justify-content:center;padding:24px;">
   <div style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:14px;text-align:center;">
     <div class="field-label">Escolha o seu naipe</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%">
-      <button class="btn btn-ghost" style="max-width:none;min-height:56px" onclick="pickVoice('SOPRANO')">Soprano</button>
-      <button class="btn btn-ghost" style="max-width:none;min-height:56px" onclick="pickVoice('CONTRALTO')">Contralto</button>
-      <button class="btn btn-ghost" style="max-width:none;min-height:56px" onclick="pickVoice('TENOR')">Tenor</button>
-      <button class="btn btn-ghost" style="max-width:none;min-height:56px" onclick="pickVoice('BARITONO')">Barítono</button>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%">
+       <button id="voiceBtn-SOPRANO" class="btn btn-ghost" style="max-width:none;min-height:56px" onclick="pickVoice('SOPRANO')">Soprano</button> 
+       <button id="voiceBtn-CONTRALTO" class="btn btn-ghost" style="max-width:none;min-height:56px" onclick="pickVoice('CONTRALTO')">Contralto</button>
+       <button id="voiceBtn-TENOR" class="btn btn-ghost" style="max-width:none;min-height:56px" onclick="pickVoice('TENOR')">Tenor</button>
+       <button id="voiceBtn-BARITONO" class="btn btn-ghost" style="max-width:none;min-height:56px" onclick="pickVoice('BARITONO')">Barítono</button>
     </div>
     <button class="btn btn-ghost" style="max-width:none" onclick="leaveSession()">Sair</button>
   </div>
@@ -2152,7 +2152,8 @@ function publishVoiceCatalog(voice) {
       interval: showingInterval,
       started: sessionStarted,
       stateImage: currentStateImage,
-      multi: activeVoices.length > 1
+      multi: activeVoices.length > 1,
+      voices: activeVoices.slice()
     });
     sentCount++;
     log('catalog enviado para ' + voice + ' (' + catalog.length + ' musicas)');
@@ -2172,7 +2173,13 @@ function handleCatalog(msg) {
   var d = msg.data || {};
   catalogReceived = true;
   sessionMulti = !!d.multi;
-  if (!sessionMulti) {
+  var allVoices = ['SOPRANO', 'CONTRALTO', 'TENOR', 'BARITONO'];
+  var listedVoices = Array.isArray(d.voices) ? d.voices : allVoices;
+  for (var vi = 0; vi < allVoices.length; vi++) {
+    var vBtn = document.getElementById('voiceBtn-' + allVoices[vi]);
+    if (vBtn) vBtn.style.display = (listedVoices.indexOf(allVoices[vi]) >= 0) ? '' : 'none';
+  }
+   if (!sessionMulti) {
     myVoice = d.voice || 'SOPRANO';
     selectedVoice = myVoice;
   }
