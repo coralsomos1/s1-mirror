@@ -1061,7 +1061,7 @@ function recoverPresenter() {
       chan.subscribe('heartbeat', function(msg){
         if (msg.clientId && msg.clientId !== myClientId) {
           var nm = (msg.data && msg.data.name) ? String(msg.data.name).toUpperCase() : '';
-          memberMap[msg.clientId] = { name: nm, voice: voice, ts: Date.now() };
+          memberMap[msg.clientId] = { name: nm, voice: (msg.data && msg.data.voice) ? msg.data.voice : null, ts: Date.now() };
           renderMembers();
         }
       });
@@ -2617,7 +2617,7 @@ function enterPresenterMode() {
         ch.subscribe('heartbeat', function(msg){
           if (msg.clientId && msg.clientId !== myClientId) {
             var nm = (msg.data && msg.data.name) ? String(msg.data.name).toUpperCase() : '';
-            memberMap[msg.clientId] = { name: nm, voice: voice, ts: Date.now() };
+            memberMap[msg.clientId] = { name: nm, voice: (msg.data && msg.data.voice) ? msg.data.voice : null, ts: Date.now() };
             renderMembers();
           }
         });
