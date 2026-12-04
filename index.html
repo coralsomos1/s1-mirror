@@ -2511,6 +2511,13 @@ function handleSlideMeta(msg) {
     delete slideOrphans[d.sendId];
   }
   slidePending[d.sendId] = pending;
+   setTimeout(function(){
+    var p = slidePending[d.sendId];
+    if (p && p.received < p.total && myChannel) {
+      log('slide incompleto (' + p.received + '/' + p.total + ' partes) - pedindo reenvio');
+      try { myChannel.publish('state-request', { from: myClientId }); sentCount++; } catch(e) {}
+    }
+  }, 2000);
   log('slide-meta recebido (' + d.total + ' partes)');
   if (pending.total > 0 && pending.received >= pending.total) finalizeSlide(d.sendId);
 }
