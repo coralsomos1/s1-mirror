@@ -725,8 +725,8 @@ var PDFJS_DIR = 'pdfjs/';
 var OPENING_IMG = 'imagens/apresentacao/imagem-de-abertura.gif';
 var INTERVAL_IMG = 'imagens/intervalo/aguardando-letra.gif';
 var LOADING_IMG = 'imagens/apresentacao/carregando-arquivo-pdf.gif';
-var SLIDE_MAX_WIDTH = 1600;
-var SLIDE_JPEG_QUALITY = 0.82;
+var SLIDE_MAX_WIDTH = 2400;
+var SLIDE_JPEG_QUALITY = 0.92;
 var SLIDE_ZOOM = 1.01;
 var SLIDE_CHUNK_SIZE = 60000;
 var SLIDE_CHUNK_DELAY = 20;
@@ -1533,7 +1533,7 @@ function preloadAllPdfs(callback) {
 function renderPageToCanvas(doc, pageNum, maxWidth, callback) {
   doc.getPage(pageNum).then(function(page){
     var viewport = page.getViewport({ scale: 1 });
-    var baseScale = Math.min(1, maxWidth / viewport.width);
+    var baseScale = maxWidth / viewport.width;
     var scale = baseScale * SLIDE_ZOOM;
     var scaled = page.getViewport({ scale: scale });
     var zoomed = document.createElement('canvas');
