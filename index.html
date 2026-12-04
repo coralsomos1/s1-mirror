@@ -246,6 +246,18 @@
     font-weight:600; cursor:pointer; font-family:inherit;
   }
   .ctrl-btn:disabled { opacity:.35; cursor:default; }
+   .nav-arrow {
+    position:absolute; bottom:0; z-index:50;
+    width:52px; height:52px; min-width:44px; min-height:44px;
+    padding:0; border-radius:10px;
+    background:#1c1c26; border:1px solid #2a2a36; color:#f2f2f5;
+    font-size:22px; line-height:1; cursor:pointer; font-family:inherit;
+    display:flex; align-items:center; justify-content:center;
+    opacity:.5;
+  }
+  #btnPrev.nav-arrow { left:0; }
+  #btnNext.nav-arrow { right:0; }
+  .nav-arrow:disabled { opacity:.2; cursor:default; }
   .counter { font-size:15px; color:#8a8a99; min-width:64px; text-align:center; }
   .icon-btn {
     width:42px; height:42px; border-radius:10px; background:rgba(28,28,38,.85);
@@ -528,11 +540,14 @@
     <button class="finish-btn" onclick="openEndPanel()">FINALIZAR</button>
   </div>
   <div class="presenter-body">
-    <div class="grid-wrap" id="gridWrap">
+       <div class="grid-wrap" id="gridWrap">
       <div class="voices-grid mode-1" id="voicesGrid"></div>
       <div class="grid-overlay" id="gridOverlay">
         <img id="gridOverlayImg" alt="Estado" src="">
       </div>
+      <button class="nav-arrow" id="btnPrev" aria-label="Anterior" onclick="event.stopPropagation(); prevSlide()">◀</button>
+      <button class="nav-arrow" id="btnNext" aria-label="Seguinte" onclick="event.stopPropagation(); nextSlide()">▶</button>
+    </div>
     </div>
     <div class="mirror-panel" id="mirrorPanel">
       <div class="music-block">
@@ -567,10 +582,8 @@
       </div>
     </div>
   </div>
-  <div class="controls" id="presenterControls">
-    <button class="ctrl-btn" id="btnPrev" onclick="prevSlide()">◀ Anterior</button>
+   <div class="controls" id="presenterControls">
     <div class="counter" id="presenterCounter">—</div>
-    <button class="ctrl-btn" id="btnNext" onclick="nextSlide()">Próximo ▶</button>
   </div>
 </div>
 <div class="screen" id="viewer">
