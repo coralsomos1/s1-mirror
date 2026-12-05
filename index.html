@@ -249,6 +249,32 @@
   #btnPrev.nav-arrow { left:0; }
   #btnNext.nav-arrow { right:0; }
   .nav-arrow:disabled { opacity:.2; cursor:default; }
+   .reader-btn {
+    width:100%; min-height:44px; border-radius:9px;
+    background:#7ec8f0; border:1px solid #5fb3e0; color:#0b2233;
+    font-size:13px; font-weight:700; letter-spacing:.5px;
+    cursor:pointer; font-family:inherit;
+  }
+  .reader-btn.on { background:#1d4f7a; border-color:#163d5f; color:#e8f4fb; }
+  .reader-voices { display:none; flex-direction:column; gap:6px; }
+  .reader-voices.show { display:flex; }
+  .reader-voice-btn {
+    width:100%; min-height:38px; border-radius:8px;
+    background:#15151d; border:1px solid #1d4f7a; color:#cfe9f8;
+    font-size:12px; font-weight:600; cursor:pointer; font-family:inherit;
+  }
+  .reader-voice-btn:active { background:#1d2c3a; }
+  .reader-overlay {
+    position:absolute; inset:0; z-index:30;
+    display:none; align-items:center; justify-content:center;
+    background:#000;
+  }
+  .reader-overlay.show { display:flex; }
+  .reader-overlay img {
+    width:100%; height:100%; max-width:none; max-height:none;
+    object-fit:contain; object-position:center; display:block;
+  }
+  .reader-empty { color:#4a4a5a; font-size:14px; font-style:italic; }
   .counter { font-size:15px; color:#8a8a99; min-width:64px; text-align:center; }
   .icon-btn {
     width:42px; height:42px; border-radius:10px; background:rgba(28,28,38,.85);
@@ -533,6 +559,10 @@
       <div class="grid-overlay" id="gridOverlay">
         <img id="gridOverlayImg" alt="Estado" src="">
       </div>
+              <div class="reader-overlay" id="readerOverlay">
+        <img id="readerImg" alt="Letra" src="">
+        <div class="reader-empty" id="readerEmpty" style="display:none">Sem letra</div>
+      </div>
       <button class="nav-arrow" id="btnPrev" aria-label="Anterior" onclick="event.stopPropagation(); prevSlide()">◀</button>
       <button class="nav-arrow" id="btnNext" aria-label="Seguinte" onclick="event.stopPropagation(); nextSlide()">▶</button>
     </div>
@@ -564,6 +594,8 @@
           <div class="members-empty">Ninguém conectado ainda</div>
         </div>
       </div>
+           <button class="reader-btn" id="readerBtn" onclick="toggleReaderButton()">Modo leitor</button>
+      <div class="reader-voices" id="readerVoices"></div>
         <div class="clock-block">
         <div class="mirror-label">Hora</div>
         <div class="clock-block-value" id="panelClock">00:00</div>
@@ -1775,6 +1807,7 @@ function buildVoicesGrid() {
   grid.innerHTML = html;
 }
 function renderAllVoices() {
+  if (readerVoice) { renderReaderSlide(); return; }
   if (showingInterval) return;
   var slideAtRender = currentSlide;
   for (var i = 0; i < activeVoices.length; i++) {
@@ -1841,6 +1874,94 @@ function renderVoiceCell(voice, slideIndex) {
     renderPageToContainer(doc, pageIdx + 1, cell);
   });
 }
+ /* =========================================================
+   MODO LEITOR (apresentador)
+   ========================================================= */
+var readerVoice = null;
+var readerMenuOpen = false;
+var readerToken = 0;
+
+function resetReaderUI() {
+  readerMenuOpen = false;
+  readerVoice = null;
+  readerToken++;
+  var box = document.getElementById('readerVoices');
+  if (box) box.classList.remove('show');
+  var ov = document.getElementById('readerOverlay');
+  if (ov) ov.classList.remove('show');
+  var btn = document.getElementById('readerBtn');
+  if (btn) btn.classList.remove('on');
+}
+function buildReaderVoices() {
+  var box = document.getElementById('readerVoices');
+  var btn = document.getElementById('readerBtn');
+  if (!box || !btn) return;
+  btn.style.display = activeVoices.length > 1 ? '' : 'none';
+  var html = '';
+  for (var i = 0; i < activeVoices.length; i++) {
+    var v = activeVoices[i];
+    html += '<button class="reader-voice-btn" onclick="pickReaderVoice(\'' + v + '\')">' + VOICE_LABEL[v] + '</button>';
+  }
+  box.innerHTML = html;
+  resetReaderUI();
+}
+function toggleReaderButton() {
+  if (readerVoice || readerMenuOpen) { closeReader(); return; }
+  readerMenuOpen = true;
+  document.getElementById('readerVoices').classList.add('show');
+  document.getElementById('readerBtn').classList.add('on');
+  log('Modo leitor: escolha o naipe');
+}
+function pickReaderVoice(voice) {
+  if (activeVoices.indexOf(voice) < 0) return;
+  readerMenuOpen = false;
+  readerVoice = voice;
+  document.getElementById('readerVoices').classList.remove('show');
+  document.getElementById('readerBtn').classList.add('on');
+  log('Modo leitor: ' + VOICE_LABEL[voice]);
+  renderReaderSlide();
+}
+function closeReader() {
+  resetReaderUI();
+  log('Modo leitor desligado');
+  renderAllVoices();
+}
+function showReaderEmpty(show) {
+  var img = document.getElementById('readerImg');
+  var empty = document.getElementById('readerEmpty');
+  if (img) img.style.display = show ? 'none' : 'block';
+  if (empty) empty.style.display = show ? 'block' : 'none';
+}
+function renderReaderSlide() {
+  var ov = document.getElementById('readerOverlay');
+  var img = document.getElementById('readerImg');
+  if (!ov || !img || !readerVoice) return;
+  ov.classList.add('show');
+  var token = ++readerToken;
+  showReaderEmpty(false);
+  if (!hasActiveMusic || currentMusicIndex < 0) {
+    img.src = gifSrcFor('interval');
+    return;
+  }
+  var pageIdx = currentSlide;
+  var pdfId = pdfIdForVoiceAt(readerVoice, currentMusicIndex);
+  if (!pdfId) { showReaderEmpty(true); return; }
+  var cached = slideCacheGet(pdfId, pageIdx);
+  if (cached) {
+    img.src = 'data:image/jpeg;base64,' + cached;
+    return;
+  }
+  openPdfDoc(pdfId, function(doc){
+    if (token !== readerToken) return;
+    if (!doc || pageIdx >= doc.numPages) { showReaderEmpty(true); return; }
+    renderPageToJpeg(doc, pageIdx + 1, function(base64){
+      if (token !== readerToken || !base64) return;
+      slideCachePut(pdfId, pageIdx, base64);
+      img.src = 'data:image/jpeg;base64,' + base64;
+    });
+  });
+}
+
 function updateCounter() {
   var c = document.getElementById('presenterCounter');
   if (c) c.textContent = hasActiveMusic ? (slideCount > 0 ? ((currentSlide + 1) + ' / ' + slideCount) : 'carregando...') : '—';
@@ -2653,6 +2774,7 @@ function enterPresenterMode() {
       })(v);
     }
     buildVoicesGrid();
+    buildReaderVoices();
     renderBarCodes();
     showScreen('presenter');
     clearPresenterArea();
@@ -2878,6 +3000,7 @@ function resetAllState() {
   stopStuckTimer();
   closeStuckOverlay();
   hideGridOverlay();
+  resetReaderUI();
   setPresenterOnline(null);
   resetTimer();
 }
