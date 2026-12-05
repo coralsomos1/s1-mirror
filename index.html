@@ -2186,13 +2186,14 @@ function publishSlide() {
   if (!hasActiveMusic) { publishInterval(); return; }
   var pageIdx = currentSlide;
   var musicIdx = currentMusicIndex;
+   var gen = ++sendGen;
   for (var i = 0; i < activeVoices.length; i++) {
     (function(voice){
       var pdfId = pdfIdForVoiceAt(voice, musicIdx);
       if (!pdfId) return;
       var cached = slideCacheGet(pdfId, pageIdx);
       if (cached) {
-        sendSlideImage(voice, cached, pageIdx, slideCount, musicIdx);
+        sendSlideImage(voice, cached, pageIdx, slideCount, musicIdx, gen);
         return;
       }
       openPdfDoc(pdfId, function(doc){
@@ -2201,7 +2202,7 @@ function publishSlide() {
         renderPageToJpeg(doc, pageIdx + 1, function(base64){
           if (!base64) return;
           slideCachePut(pdfId, pageIdx, base64);
-          sendSlideImage(voice, base64, pageIdx, slideCount, musicIdx);
+          sendSlideImage(voice, base64, pageIdx, slideCount, musicIdx, gen);
         });
       });
     })(activeVoices[i]);
@@ -2219,7 +2220,10 @@ function publishSlide() {
     log('ERRO ' + name + ' em ' + voice + ': ' + e.message);
   }
 }
-function sendSlideImage(voice, base64, index, total, music) {
+var sendGen = 0;
+
+function sendSlideImage(voice, base64, index, total, music, gen) {
+  if (gen !== sendGen) return;
   var st = voiceState[voice];
   if (!st || !st.channel) return;
   var chunks = Math.ceil(base64.length / SLIDE_CHUNK_SIZE);
@@ -2237,6 +2241,10 @@ function sendSlideImage(voice, base64, index, total, music) {
   sentCount++;
   var seq = 0;
   function sendNext() {
+    if (gen !== sendGen) {
+      log('envio cancelado: slide ' + (index + 1) + ' para ' + voice);
+      return;
+    }
     if (seq >= chunks) {
       log('slide enviado para ' + voice + ' (' + Math.round(base64.length/1024) + 'KB)');
       return;
