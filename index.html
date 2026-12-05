@@ -471,7 +471,7 @@
 </head>
 <body>
 <div class="error-banner" id="errorBanner"></div>
-<button class="finish-float" id="finishFloat" onclick="openEndPanel()">FINALIZAR</button>
+<button class="finish-float" id="finishFloat" onclick="openEndPanel()">FINALIZAR APRESENTAÇÃO</button>
 <button class="clock-float" id="clockFloat">00:00</button>
 <button class="viewer-emergency" id="viewerEmergency" onclick="openEmergency()" title="Problemas? Toque aqui">⚙</button>
 <div class="screen active" id="home">
@@ -537,8 +537,7 @@
     <div class="bar-spacer"></div>
     <button class="icon-btn" onclick="toggleFullscreen()" title="Tela cheia">⛶</button>
     <button class="icon-btn" onclick="toggleDiag()" title="Diagnóstico">⚙</button>
-    <button class="finish-btn" onclick="openEndPanel()">FINALIZAR</button>
-  </div>
+    </div>
   <div class="presenter-body">
        <div class="grid-wrap" id="gridWrap">
       <div class="voices-grid mode-1" id="voicesGrid"></div>
@@ -565,6 +564,7 @@
         <div class="timer-block-label">Tempo de apresentação</div>
         <div class="timer-block-value" id="barTimerValue">00:00</div>
         <button class="timer-reset-btn" onclick="resetTimerClick()">↺ ZERAR</button>
+       <button class="finish-btn finish-btn-side" onclick="openEndPanel()">FINALIZAR APRESENTAÇÃO</button>
       </div>
       <div class="members-block">
         <div class="members-head">
