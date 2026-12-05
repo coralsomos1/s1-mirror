@@ -223,15 +223,6 @@
     cursor:pointer; font-family:inherit; flex-shrink:0;
   }
   .finish-btn:active { background:#c93c40; }
-  .finish-float {
-    position:fixed; top:14px; right:14px; z-index:120;
-    background:#e5484d; border:1px solid #b8383c; color:#fff;
-    padding:0 18px; min-height:44px; border-radius:11px;
-    font-size:13px; font-weight:700; letter-spacing:1px;
-    cursor:pointer; font-family:inherit;
-    display:none; align-items:center; justify-content:center;
-    box-shadow:0 6px 20px rgba(0,0,0,.55); opacity:.92; transition:opacity .2s;
-  }
   .finish-float:active { background:#c93c40; opacity:1; }
   .finish-float.show { display:flex; }
   .controls {
@@ -459,7 +450,6 @@
     .timer-reset-btn { min-height:30px; font-size:10px; }
     .members-block { margin:0; padding:0; border:none; flex:1; }
     .members-list { max-height:70px; }
-    .finish-float { top:10px; right:10px; min-height:40px; padding:0 14px; font-size:12px; }
     .clock-float { bottom:10px; right:10px; font-size:16px; padding:6px 10px; }
     .pdf-panel-body.mode-3, .pdf-panel-body.mode-4 { grid-template-columns:1fr; }
     .voices-grid.mode-3 { grid-template-columns:1fr; grid-template-rows:repeat(3,1fr); }
@@ -471,7 +461,6 @@
 </head>
 <body>
 <div class="error-banner" id="errorBanner"></div>
-<button class="finish-float" id="finishFloat" onclick="openEndPanel()">FINALIZAR APRESENTAÇÃO</button>
 <button class="clock-float" id="clockFloat">00:00</button>
 <button class="viewer-emergency" id="viewerEmergency" onclick="openEmergency()" title="Problemas? Toque aqui">⚙</button>
 <div class="screen active" id="home">
@@ -564,8 +553,8 @@
         <div class="timer-block-label">Tempo de apresentação</div>
         <div class="timer-block-value" id="barTimerValue">00:00</div>
         <button class="timer-reset-btn" onclick="resetTimerClick()">↺ ZERAR</button>
-       <button class="finish-btn finish-btn-side" onclick="openEndPanel()">FINALIZAR APRESENTAÇÃO</button>
-      </div>
+       </div>
+     <button class="finish-btn finish-btn-side" onclick="openEndPanel()">FINALIZAR APRESENTAÇÃO</button>
       <div class="members-block">
         <div class="members-head">
           <div class="mirror-label">Coralistas ativos</div>
